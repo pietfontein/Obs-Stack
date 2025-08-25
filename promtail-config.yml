@@ -1,0 +1,30 @@
+server:
+  http_listen_port: 9080
+
+positions:
+  filename: /positions/positions.yml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  # Reads any *.log file under ./logs (mounted as /logs)
+  - job_name: app-logs
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: app-logs
+          __path__: /logs/**/*.log
+    pipeline_stages:
+      # If your app logs JSON per line, extract fields:
+      - json:
+          expressions:
+            level: level
+            msg: message
+            logger: logger
+            service: service
+            trace: trace
+      - labels:
+          level:
+          logger:
+          service:

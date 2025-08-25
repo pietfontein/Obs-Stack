@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # --- 1. Prometheus self-monitoring ---
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090'] # Since Prometheus is in the same Docker network, it can scrape itself via localhost
+
+  # --- 2. Your Application Metrics ---
+  - job_name: myapp-python
+    # This is crucial for Docker->Host communication:
+    static_configs:
+      - targets: ['host.docker.internal:8000'] # Use this on macOS/Windows
+        # - targets: ['172.17.0.1:8000']      # Use this on Linux if host.docker.internal doesn't resolve
+
+  # --- 3. Node.js App Example ---
+  - job_name: myapp-nodejs
+    static_configs:
+      - targets: ['host.docker.internal:9101']
+
+  # --- 4. Docker Daemon Metrics (Example) ---
+  - job_name: docker-daemon
+    static_configs:
+      - targets: ['host.docker.internal:9324'] # Docker exposes metrics on this port
+
+  # Uncomment if you add node-exporter later (see optional section)
+  # - job_name: node-exporter
+  #   static_configs:
+  #     - targets: ['node-exporter:9100']

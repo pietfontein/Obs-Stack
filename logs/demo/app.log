@@ -1,0 +1,1 @@
+{"level": "info", "service": "demo", "message": "User logged in", "user_id": "123", "method": "POST", "path": "/login", "duration_ms": 45.2}
